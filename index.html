@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER DRIFT — Indie Roguelite Orbital Arena</title>
+  <meta name="description" content="Aether Drift is a fast-paced roguelite orbital arena survival game. Pilot a salvage craft, phase-dash through plasma fire, draft ship modules, and survive the Dreadnought." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark">AD</div>
+      <div>
+        <h1>AETHER DRIFT</h1>
+        <span>INDIE WEB ROGUELITE · v0.4 PLAYABLE ALPHA</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-autofire" class="pill-btn" type="button">AUTO-FIRE: ON</button>
+      <button id="btn-mute" class="pill-btn" type="button">SFX: ON</button>
+      <button id="btn-fullscreen" class="pill-btn" type="button">FULLSCREEN</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="game-stage" class="game-stage" aria-label="Aether Drift Playable Game">
+      <div class="hud-bar">
+        <div class="hud-group">
+          <label>Hull Integrity <span id="hud-hp-text" class="hud-sub">100 / 100</span></label>
+          <div class="meter"><div id="hud-hp-fill" class="meter-fill hp" style="width: 100%"></div></div>
+        </div>
+        <div class="hud-group">
+          <label>Phase Dash</label>
+          <div class="meter"><div id="hud-dash-fill" class="meter-fill dash" style="width: 100%"></div></div>
+        </div>
+        <div class="hud-group">
+          <label>Sector</label>
+          <div id="hud-wave" class="hud-value">1</div>
+        </div>
+        <div class="hud-group">
+          <label>Combo</label>
+          <div id="hud-combo" class="hud-value">1x</div>
+        </div>
+        <div class="hud-group">
+          <label>Score / Best <span id="hud-best" class="hud-sub">0</span></label>
+          <div id="hud-score" class="hud-value">0</div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Title Overlay -->
+        <div id="overlay-title" class="overlay">
+          <div class="overlay-card">
+            <div class="badge">PLAYABLE ALPHA · 60FPS CANVAS ENGINE</div>
+            <h2>AETHER DRIFT</h2>
+            <p>
+              Survive escalating orbital waves, slice enemy plasma bolts with your Phase Dash,
+              draft modular ship upgrades, and dismantle the Sector Dreadnought.
+            </p>
+            <div class="controls-inline">
+              <span><strong>WASD / Arrows</strong> Move</span>
+              <span><strong>Mouse</strong> Aim &amp; Fire</span>
+              <span><strong>Space / Shift</strong> Phase Dash</span>
+              <span><strong>P / Esc</strong> Pause</span>
+            </div>
+            <button id="btn-start" class="primary-btn" type="button">LAUNCH SORTIE</button>
+          </div>
+        </div>
+
+        <!-- Upgrade Draft Overlay -->
+        <div id="overlay-upgrade" class="overlay hidden">
+          <div class="overlay-card wide">
+            <div class="badge">SECTOR CLEARED · MODULE DRAFT</div>
+            <h2>SELECT SHIP UPGRADE</h2>
+            <p>Install one tactical module before entering the next gravity sector (press 1, 2, or 3).</p>
+            <div id="upgrade-grid" class="upgrade-grid"></div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="overlay hidden">
+          <div class="overlay-card">
+            <div class="badge">SYSTEM PAUSED</div>
+            <h2>SORTIE PAUSED</h2>
+            <p>Take a breather. Your hull and combo state are preserved.</p>
+            <button id="btn-resume" class="primary-btn" type="button">RESUME</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">RESTART</button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="overlay hidden">
+          <div class="overlay-card wide">
+            <div class="badge">HULL BREACHED</div>
+            <h2>SIGNAL LOST</h2>
+            <div id="gameover-stats" class="stats-grid"></div>
+            <button id="btn-restart" class="primary-btn" type="button">DEPLOY AGAIN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <article class="panel">
+        <h3>CORE MECHANICS</h3>
+        <ul>
+          <li><strong>Phase Slice:</strong> Dash through incoming plasma projectiles to vaporize them and spike your combo multiplier.</li>
+          <li><strong>4 Hostile Archetypes:</strong> Swarming Drifters, orbiting plasma turrets, laser-telegraphed Lancers, and Sector Dreadnought bosses every 3 waves.</li>
+          <li><strong>Roguelite Builds:</strong> Draft from 8 stackable modules including Split-Beam Arrays, Cryo-Nova Shards, and Phase Echo shockwaves.</li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h3>TECHNICAL ARCHITECTURE</h3>
+        <ul>
+          <li><strong>Zero-Dependency Core:</strong> Pure ES Modules + deterministic simulation loop separated cleanly from the Canvas 2D renderer.</li>
+          <li><strong>Procedural Audio:</strong> Real-time Web Audio API synthesizer generating dynamic combo-scaled SFX without external sound banks.</li>
+          <li><strong>Automated Simulation Tests:</strong> Headless Node test suite validating wave director scaling, dash invulnerability, and upgrade math.</li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h3>DEVELOPMENT STATUS</h3>
+        <p>
+          Aether Drift is an active indie web roguelite prototype currently in v0.4 Playable Alpha.
+          Built for instant browser play with zero install friction, targeting PC, Mac, and Web platforms with upcoming Steam / PWA builds.
+        </p>
+      </article>
+    </section>
+
+    <section class="roadmap">
+      <h3>UPCOMING ENGINEERING ROADMAP</h3>
+      <div class="roadmap-items">
+        <div class="roadmap-card">
+          <strong>WebGL2 Shader Pipeline</strong>
+          <span>Custom bloom, chromatic aberration on hitstop, and GPU-instanced particle fields.</span>
+        </div>
+        <div class="roadmap-card">
+          <strong>Automated Playtest &amp; Balance Bot</strong>
+          <span>Headless simulation runner to stress-test 20+ wave difficulty curves and upgrade synergies.</span>
+        </div>
+        <div class="roadmap-card">
+          <strong>Global Daily Seed &amp; Leaderboards</strong>
+          <span>Deterministic daily runs with verified replay seeds and lightweight cloud scoreboard API.</span>
+        </div>
+        <div class="roadmap-card">
+          <strong>Gamepad, Mobile Touch &amp; Localization</strong>
+          <span>Dual-stick controller support, responsive touch joysticks, and EN/ZH/JA/ES localization.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>AETHER DRIFT · Independent Web Game Prototype</span>
+    <span>Built with HTML5 Canvas, Web Audio API &amp; ES Modules</span>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
