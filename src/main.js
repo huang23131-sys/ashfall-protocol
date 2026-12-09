@@ -585,9 +585,12 @@ function canvasPosFromEvent(e) {
 canvas.addEventListener('mousemove', (e) => {
   if (!combat) return;
   const p = canvasPosFromEvent(e);
-  hoveredTile = renderer.screenToTile(p.x, p.y);
+  hoveredTile = renderer.screenToTile(p.x, p.y, combat);
+  const selected = getSelectedCard();
   if (!hoveredTile) {
-    tileInspector.textContent = 'Hover any tile to inspect terrain, hazards & enemy intents.';
+    tileInspector.textContent = selected
+      ? `Selected ${selected.name} — Click a glowing blue tile to execute (Esc to cancel).`
+      : 'Select a card below, or hover any tile to inspect terrain & enemy intents.';
     return;
   }
   const cell = combat.grid[hoveredTile.y][hoveredTile.x];
@@ -611,11 +614,25 @@ canvas.addEventListener('mousemove', (e) => {
 
 canvas.addEventListener('click', (e) => {
   if (!combat || combat.phase !== 'player') return;
-  const card = getSelectedCard();
-  if (!card) return;
   const p = canvasPosFromEvent(e);
-  const tile = renderer.screenToTile(p.x, p.y);
+  const card = getSelectedCard();
+  if (!card) {
+    renderer.pushHint(p.x, p.y, 'SELECT A CARD BELOW FIRST', '#38bdf8');
+    tileInspector.textContent = 'Click a card in your hand (or press 1–5), then click a glowing blue tile!';
+    return;
+  }
+  // Self-cast cards execute immediately when clicking anywhere on the battlefield
+  if (card.targetType === 'self') {
+    executeCardPlay(card.uid, combat.player.x, combat.player.y);
+    return;
+  }
+  const tile = renderer.screenToTile(p.x, p.y, combat);
   if (!tile) return;
+  const valid = combat.getValidTargets(card);
+  if (!valid.some((t) => t.x === tile.x && t.y === tile.y)) {
+    renderer.pushHint(p.x, p.y, 'OUT OF RANGE — CLICK BLUE TILE', '#f97316');
+    return;
+  }
   executeCardPlay(card.uid, tile.x, tile.y);
 });
 

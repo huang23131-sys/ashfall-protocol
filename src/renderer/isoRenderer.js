@@ -34,13 +34,46 @@ export class IsoRenderer {
     return { x: sx, y: sy };
   }
 
-  screenToTile(px, py) {
+  screenToTile(px, py, combat = null) {
+    const hw = TILE_W / 2;
+    const hh = TILE_H / 2;
+
+    if (combat) {
+      // 1. Check unit sprites front-to-back so clicking directly on an enemy/mech always hits its tile
+      const units = combat.getAllUnits().sort((a, b) => (b.x + b.y) - (a.x + a.y));
+      for (const u of units) {
+        const elev = combat.grid[u.y]?.[u.x]?.type === TILE.ELEVATED ? 14 : 0;
+        const c = this.tileToScreen(u.x, u.y, elev);
+        const rx = u.isBoss ? 34 : 22;
+        const top = u.isBoss ? 56 : 42;
+        if (px >= c.x - rx && px <= c.x + rx && py >= c.y - top && py <= c.y + 8) {
+          return { x: u.x, y: u.y };
+        }
+      }
+
+      // 2. Exact diamond hit-test front-to-back accounting for tile elevation
+      for (let gy = GRID_SIZE - 1; gy >= 0; gy--) {
+        for (let gx = GRID_SIZE - 1; gx >= 0; gx--) {
+          const elev = combat.grid[gy][gx].type === TILE.ELEVATED ? 14 : 0;
+          const c = this.tileToScreen(gx, gy, elev);
+          if (Math.abs(px - c.x) / hw + Math.abs(py - c.y) / hh <= 1.02) {
+            return { x: gx, y: gy };
+          }
+        }
+      }
+      return null;
+    }
+
     const dx = px - ORIGIN_X;
     const dy = py - ORIGIN_Y;
-    const gx = Math.floor((dx / (TILE_W / 2) + dy / (TILE_H / 2)) / 2);
-    const gy = Math.floor((dy / (TILE_H / 2) - dx / (TILE_W / 2)) / 2);
+    const gx = Math.round((dx / hw + dy / hh) / 2);
+    const gy = Math.round((dy / hh - dx / hw) / 2);
     if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return null;
     return { x: gx, y: gy };
+  }
+
+  pushHint(px, py, text, color = '#facc15') {
+    this.popups.push({ x: px, y: py - 10, text, color, alpha: 1.1, vy: -28 });
   }
 
   pushFx(type, payload) {
