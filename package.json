@@ -1,7 +1,7 @@
 {
-  "name": "aether-drift",
-  "version": "0.4.0",
-  "description": "Aether Drift — A fast-paced roguelite orbital arena survival game built for the web.",
+  "name": "ashfall-protocol",
+  "version": "0.7.0",
+  "description": "Ashfall Protocol — A 2.5D isometric tactical mech roguelike deckbuilder for the web.",
   "type": "module",
   "scripts": {
     "dev": "python3 -m http.server 8080",
@@ -9,10 +9,11 @@
   },
   "keywords": [
     "indie-game",
-    "roguelite",
-    "html5-canvas",
-    "web-game",
-    "arcade"
+    "roguelike",
+    "deckbuilder",
+    "tactical-rpg",
+    "isometric",
+    "html5-canvas"
   ],
   "license": "MIT"
 }

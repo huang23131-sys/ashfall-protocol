@@ -1,104 +1,81 @@
-// Procedural Web Audio API synthesizer — zero external assets required.
+// Procedural Web Audio API synthesizer for Ashfall Protocol.
 
-export class SoundEngine {
+export class TacticalAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
-    this.masterGain = null;
+    this.master = null;
   }
 
   init() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       return;
     }
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    this.ctx = new AudioCtx();
-    this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = this.muted ? 0 : 0.25;
-    this.masterGain.connect(this.ctx.destination);
-  }
-
-  setMuted(muted) {
-    this.muted = muted;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.25, this.ctx.currentTime, 0.02);
-    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    this.ctx = new Ctx();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.24;
+    this.master.connect(this.ctx.destination);
   }
 
   toggleMute() {
-    this.setMuted(!this.muted);
+    this.muted = !this.muted;
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.24, this.ctx.currentTime, 0.02);
+    }
     return this.muted;
   }
 
-  _tone({ type = 'sine', freqStart = 440, freqEnd = 220, duration = 0.12, volume = 0.3, delay = 0 }) {
+  _osc({ type = 'triangle', f0 = 320, f1 = 140, dur = 0.14, vol = 0.3, delay = 0 }) {
     if (!this.ctx || this.muted) return;
-    const now = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freqStart, now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(volume, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g);
+    g.connect(this.master);
+    o.start(t);
+    o.stop(t + dur + 0.02);
   }
 
-  playShoot() {
-    this._tone({ type: 'triangle', freqStart: 780, freqEnd: 260, duration: 0.08, volume: 0.22 });
+  playCardSelect() {
+    this._osc({ type: 'sine', f0: 520, f1: 720, dur: 0.06, vol: 0.18 });
   }
 
-  playDash() {
-    this._tone({ type: 'sawtooth', freqStart: 220, freqEnd: 880, duration: 0.16, volume: 0.24 });
-    this._tone({ type: 'sine', freqStart: 520, freqEnd: 1120, duration: 0.12, volume: 0.15, delay: 0.03 });
+  playMove() {
+    this._osc({ type: 'sawtooth', f0: 160, f1: 420, dur: 0.15, vol: 0.22 });
   }
 
-  playGraze() {
-    this._tone({ type: 'sine', freqStart: 960, freqEnd: 1440, duration: 0.07, volume: 0.18 });
+  playImpact() {
+    this._osc({ type: 'sawtooth', f0: 150, f1: 42, dur: 0.2, vol: 0.38 });
+    this._osc({ type: 'square', f0: 95, f1: 35, dur: 0.18, vol: 0.25, delay: 0.02 });
   }
 
-  playHit() {
-    this._tone({ type: 'square', freqStart: 190, freqEnd: 70, duration: 0.09, volume: 0.18 });
+  playArc() {
+    this._osc({ type: 'sawtooth', f0: 1200, f1: 340, dur: 0.16, vol: 0.24 });
+    this._osc({ type: 'triangle', f0: 880, f1: 1600, dur: 0.12, vol: 0.18, delay: 0.04 });
   }
 
-  playKill(combo = 1) {
-    const pitchBoost = Math.min(combo * 24, 360);
-    this._tone({ type: 'sawtooth', freqStart: 320 + pitchBoost, freqEnd: 95, duration: 0.15, volume: 0.25 });
-    this._tone({ type: 'triangle', freqStart: 560 + pitchBoost, freqEnd: 180, duration: 0.12, volume: 0.15, delay: 0.02 });
+  playShield() {
+    this._osc({ type: 'sine', f0: 360, f1: 680, dur: 0.18, vol: 0.24 });
+    this._osc({ type: 'triangle', f0: 540, f1: 810, dur: 0.16, vol: 0.18, delay: 0.04 });
   }
 
-  playPlayerDamage() {
-    this._tone({ type: 'sawtooth', freqStart: 160, freqEnd: 45, duration: 0.28, volume: 0.45 });
-    this._tone({ type: 'square', freqStart: 110, freqEnd: 38, duration: 0.25, volume: 0.3, delay: 0.04 });
+  playChasmKill() {
+    this._osc({ type: 'sawtooth', f0: 480, f1: 58, dur: 0.36, vol: 0.35 });
+    this._osc({ type: 'sine', f0: 660, f1: 990, dur: 0.16, vol: 0.22, delay: 0.18 });
   }
 
-  playWaveClear() {
-    const notes = [440, 554.37, 659.25, 880];
-    notes.forEach((freq, i) => {
-      this._tone({ type: 'triangle', freqStart: freq, freqEnd: freq * 1.02, duration: 0.2, volume: 0.22, delay: i * 0.07 });
+  playVictory() {
+    [392, 493.88, 587.33, 783.99].forEach((f, i) => {
+      this._osc({ type: 'triangle', f0: f, f1: f * 1.01, dur: 0.24, vol: 0.22, delay: i * 0.08 });
     });
-  }
-
-  playUpgrade() {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, i) => {
-      this._tone({ type: 'sine', freqStart: freq, freqEnd: freq, duration: 0.18, volume: 0.24, delay: i * 0.05 });
-    });
-  }
-
-  playBossWarning() {
-    for (let i = 0; i < 3; i++) {
-      this._tone({ type: 'sawtooth', freqStart: 220, freqEnd: 150, duration: 0.22, volume: 0.3, delay: i * 0.28 });
-    }
   }
 }

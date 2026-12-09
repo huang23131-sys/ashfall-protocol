@@ -3,160 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AETHER DRIFT — Indie Roguelite Orbital Arena</title>
-  <meta name="description" content="Aether Drift is a fast-paced roguelite orbital arena survival game. Pilot a salvage craft, phase-dash through plasma fire, draft ship modules, and survive the Dreadnought." />
+  <title>ASHFALL PROTOCOL — 2.5D Isometric Tactical Mech Deckbuilder</title>
+  <meta name="description" content="Ashfall Protocol is a 2.5D isometric tactical roguelike deckbuilder. Manipulate volcanic terrain, push hostiles into chasms, chain arc lightning across water, and defeat the Obsidian Colossus." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="brand">
-      <div class="brand-mark">AD</div>
+      <div class="brand-mark">AP</div>
       <div>
-        <h1>AETHER DRIFT</h1>
-        <span>INDIE WEB ROGUELITE · v0.4 PLAYABLE ALPHA</span>
+        <h1>ASHFALL PROTOCOL</h1>
+        <span>2.5D ISOMETRIC TACTICAL MECH DECKBUILDER · v0.7 VERTICAL SLICE</span>
       </div>
     </div>
     <div class="header-actions">
-      <button id="btn-autofire" class="pill-btn" type="button">AUTO-FIRE: ON</button>
+      <button id="btn-deck" class="pill-btn hidden" type="button">DECK (<span id="deck-count">10</span>)</button>
+      <button id="btn-codex" class="pill-btn" type="button">TACTICAL CODEX</button>
       <button id="btn-mute" class="pill-btn" type="button">SFX: ON</button>
-      <button id="btn-fullscreen" class="pill-btn" type="button">FULLSCREEN</button>
     </div>
   </header>
 
   <main>
-    <section id="game-stage" class="game-stage" aria-label="Aether Drift Playable Game">
-      <div class="hud-bar">
-        <div class="hud-group">
-          <label>Hull Integrity <span id="hud-hp-text" class="hud-sub">100 / 100</span></label>
-          <div class="meter"><div id="hud-hp-fill" class="meter-fill hp" style="width: 100%"></div></div>
+    <section id="game-shell" class="game-shell" aria-label="Ashfall Protocol Game Client">
+      <!-- Persistent Run Status Bar -->
+      <div id="run-bar" class="run-bar hidden">
+        <div class="run-stat">
+          <span class="label">VANGUARD-07 HULL</span>
+          <strong id="run-hp" class="val emerald">32 / 32</strong>
         </div>
-        <div class="hud-group">
-          <label>Phase Dash</label>
-          <div class="meter"><div id="hud-dash-fill" class="meter-fill dash" style="width: 100%"></div></div>
+        <div class="run-stat">
+          <span class="label">SCRAP</span>
+          <strong id="run-scrap" class="val amber">25</strong>
         </div>
-        <div class="hud-group">
-          <label>Sector</label>
-          <div id="hud-wave" class="hud-value">1</div>
+        <div class="run-stat">
+          <span class="label">SECTOR SEED</span>
+          <strong id="run-seed" class="val cyan">ASH-2026</strong>
         </div>
-        <div class="hud-group">
-          <label>Combo</label>
-          <div id="hud-combo" class="hud-value">1x</div>
+        <div class="run-stat relics-wrap">
+          <span class="label">RELICS</span>
+          <div id="relic-tray" class="relic-tray"></div>
         </div>
-        <div class="hud-group">
-          <label>Score / Best <span id="hud-best" class="hud-sub">0</span></label>
-          <div id="hud-score" class="hud-value">0</div>
+        <div class="run-actions">
+          <button id="btn-abandon" class="mini-btn" type="button">TITLE</button>
         </div>
       </div>
 
-      <div class="canvas-wrap">
-        <canvas id="game-canvas"></canvas>
+      <!-- SCREEN 1: TITLE -->
+      <div id="screen-title" class="screen title-screen">
+        <div class="title-card">
+          <div class="badge">INDIE VERTICAL SLICE · DETERMINISTIC SEEDED CAMPAIGN</div>
+          <h2>ASHFALL PROTOCOL</h2>
+          <p class="subtitle">
+            Command <strong>Vanguard-07</strong> across a fractured volcanic caldera.
+            Combine <em>Into the Breach</em> environmental knockback physics with <em>Slay the Spire</em> branching deckbuilding.
+          </p>
+          <div class="pill-features">
+            <span>2.5D Isometric Grid</span>
+            <span>Enemy Intent Telegraphs</span>
+            <span>Chasm Kills &amp; Collisions</span>
+            <span>Water Arc-Chaining</span>
+            <span>Branching Sector Map</span>
+          </div>
+          <div class="seed-row">
+            <label for="seed-input">CAMPAIGN SEED</label>
+            <input id="seed-input" type="text" value="ASH-2026" maxlength="16" />
+          </div>
+          <div class="title-buttons">
+            <button id="btn-new-run" class="primary-btn" type="button">DEPLOY NEW CAMPAIGN</button>
+            <button id="btn-continue-run" class="secondary-btn hidden" type="button">CONTINUE SAVED RUN</button>
+          </div>
+        </div>
+      </div>
 
-        <!-- Title Overlay -->
-        <div id="overlay-title" class="overlay">
-          <div class="overlay-card">
-            <div class="badge">PLAYABLE ALPHA · 60FPS CANVAS ENGINE</div>
-            <h2>AETHER DRIFT</h2>
-            <p>
-              Survive escalating orbital waves, slice enemy plasma bolts with your Phase Dash,
-              draft modular ship upgrades, and dismantle the Sector Dreadnought.
-            </p>
-            <div class="controls-inline">
-              <span><strong>WASD / Arrows</strong> Move</span>
-              <span><strong>Mouse</strong> Aim &amp; Fire</span>
-              <span><strong>Space / Shift</strong> Phase Dash</span>
-              <span><strong>P / Esc</strong> Pause</span>
+      <!-- SCREEN 2: OVERWORLD SECTOR MAP -->
+      <div id="screen-map" class="screen map-screen hidden">
+        <div class="map-header">
+          <div>
+            <div class="badge">SECTOR 01 — CALDERA APPROACH</div>
+            <h3>CHOOSE YOUR NEXT DEPLOYMENT NODE</h3>
+          </div>
+          <div class="map-legend">
+            <span><i class="dot skirmish"></i>Skirmish</span>
+            <span><i class="dot elite"></i>Elite</span>
+            <span><i class="dot relic"></i>Relic Vault</span>
+            <span><i class="dot foundry"></i>Field Foundry</span>
+            <span><i class="dot anomaly"></i>Anomaly</span>
+            <span><i class="dot boss"></i>Colossus Boss</span>
+          </div>
+        </div>
+        <div id="map-canvas-wrap" class="map-board">
+          <svg id="map-edges" class="map-edges" viewBox="0 0 980 420" preserveAspectRatio="none"></svg>
+          <div id="map-nodes" class="map-nodes"></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: TACTICAL ISOMETRIC COMBAT -->
+      <div id="screen-combat" class="screen combat-screen hidden">
+        <div class="combat-top-hud">
+          <div class="combat-meta">
+            <span id="combat-turn-badge" class="turn-badge">TURN 1</span>
+            <span id="combat-node-label" class="node-label">SKIRMISH</span>
+            <span id="tile-inspector" class="inspector-text">Hover any tile to inspect terrain, hazards &amp; enemy intents.</span>
+          </div>
+          <div class="combat-controls">
+            <button id="btn-undo" class="mini-btn" type="button" disabled>UNDO (1/TURN)</button>
+            <button id="btn-end-turn" class="end-turn-btn" type="button">END TURN ↵</button>
+          </div>
+        </div>
+
+        <div class="combat-stage">
+          <canvas id="iso-canvas"></canvas>
+          <aside class="combat-log-box">
+            <div class="log-title">TACTICAL FEED</div>
+            <ul id="combat-log"></ul>
+          </aside>
+        </div>
+
+        <div class="hand-dock">
+          <div class="energy-panel">
+            <div class="energy-orb">
+              <span id="combat-energy">3</span>
+              <small>/ <span id="combat-max-energy">3</span></small>
             </div>
-            <button id="btn-start" class="primary-btn" type="button">LAUNCH SORTIE</button>
+            <div class="pile-counts">
+              <span>DRAW: <strong id="pile-draw">0</strong></span>
+              <span>DISC: <strong id="pile-discard">0</strong></span>
+            </div>
           </div>
+          <div id="card-hand" class="card-hand"></div>
         </div>
+      </div>
 
-        <!-- Upgrade Draft Overlay -->
-        <div id="overlay-upgrade" class="overlay hidden">
-          <div class="overlay-card wide">
-            <div class="badge">SECTOR CLEARED · MODULE DRAFT</div>
-            <h2>SELECT SHIP UPGRADE</h2>
-            <p>Install one tactical module before entering the next gravity sector (press 1, 2, or 3).</p>
-            <div id="upgrade-grid" class="upgrade-grid"></div>
-          </div>
-        </div>
-
-        <!-- Pause Overlay -->
-        <div id="overlay-pause" class="overlay hidden">
-          <div class="overlay-card">
-            <div class="badge">SYSTEM PAUSED</div>
-            <h2>SORTIE PAUSED</h2>
-            <p>Take a breather. Your hull and combo state are preserved.</p>
-            <button id="btn-resume" class="primary-btn" type="button">RESUME</button>
-            <button id="btn-restart-pause" class="secondary-btn" type="button">RESTART</button>
-          </div>
-        </div>
-
-        <!-- Game Over Overlay -->
-        <div id="overlay-gameover" class="overlay hidden">
-          <div class="overlay-card wide">
-            <div class="badge">HULL BREACHED</div>
-            <h2>SIGNAL LOST</h2>
-            <div id="gameover-stats" class="stats-grid"></div>
-            <button id="btn-restart" class="primary-btn" type="button">DEPLOY AGAIN</button>
-          </div>
-        </div>
+      <!-- MODAL OVERLAY (Rewards / Foundry / Anomaly / Deck / Codex / Outcome) -->
+      <div id="modal-overlay" class="modal-overlay hidden">
+        <div id="modal-card" class="modal-card"></div>
       </div>
     </section>
 
+    <!-- Storefront / Devlog Info Below Game -->
     <section class="info-grid">
       <article class="panel">
-        <h3>CORE MECHANICS</h3>
+        <h3>ENVIRONMENTAL TACTICS</h3>
         <ul>
-          <li><strong>Phase Slice:</strong> Dash through incoming plasma projectiles to vaporize them and spike your combo multiplier.</li>
-          <li><strong>4 Hostile Archetypes:</strong> Swarming Drifters, orbiting plasma turrets, laser-telegraphed Lancers, and Sector Dreadnought bosses every 3 waves.</li>
-          <li><strong>Roguelite Builds:</strong> Draft from 8 stackable modules including Split-Beam Arrays, Cryo-Nova Shards, and Phase Echo shockwaves.</li>
+          <li><strong>Chasm Instant-Kills:</strong> Shove non-flying enemies off ledges into volcanic chasms for immediate eliminations.</li>
+          <li><strong>Collision Physics:</strong> Slam hostiles into destructible Pylons, walls, or each other for bonus Crash damage.</li>
+          <li><strong>Elemental Combos:</strong> Strike Water tiles with <em>Arc Lance</em> to conduct lightning across the entire pool, or ignite terrain into Magma.</li>
         </ul>
       </article>
 
       <article class="panel">
-        <h3>TECHNICAL ARCHITECTURE</h3>
+        <h3>ENGINE ARCHITECTURE</h3>
         <ul>
-          <li><strong>Zero-Dependency Core:</strong> Pure ES Modules + deterministic simulation loop separated cleanly from the Canvas 2D renderer.</li>
-          <li><strong>Procedural Audio:</strong> Real-time Web Audio API synthesizer generating dynamic combo-scaled SFX without external sound banks.</li>
-          <li><strong>Automated Simulation Tests:</strong> Headless Node test suite validating wave director scaling, dash invulnerability, and upgrade math.</li>
+          <li><strong>Pure Headless Simulation:</strong> <code>src/engine/combat.js</code> &amp; <code>mapGen.js</code> are 100% decoupled from the Canvas renderer for deterministic seeded testing.</li>
+          <li><strong>2.5D Isometric Painter Renderer:</strong> Elevation bevels, intent trajectory arcs, knockback preview arrows, and procedural ash embers.</li>
+          <li><strong>Full Campaign Persistence:</strong> Auto-saves run state, deck upgrades, relics, and branching map progress to <code>localStorage</code>.</li>
         </ul>
       </article>
 
       <article class="panel">
-        <h3>DEVELOPMENT STATUS</h3>
-        <p>
-          Aether Drift is an active indie web roguelite prototype currently in v0.4 Playable Alpha.
-          Built for instant browser play with zero install friction, targeting PC, Mac, and Web platforms with upcoming Steam / PWA builds.
-        </p>
+        <h3>ROADMAP FOR DEVIN</h3>
+        <ul>
+          <li><strong>Monte Carlo Balance Sim:</strong> Automated headless AI solver running 10,000+ seeded runs to balance card costs &amp; boss curves.</li>
+          <li><strong>WebGL2 Lighting &amp; Shaders:</strong> Real-time magma glow, dynamic shadows, and post-processing bloom.</li>
+          <li><strong>Steam / Electron &amp; Modding SDK:</strong> JSON custom-card workshop, daily leaderboards, and EN/ZH/JA localization.</li>
+        </ul>
       </article>
-    </section>
-
-    <section class="roadmap">
-      <h3>UPCOMING ENGINEERING ROADMAP</h3>
-      <div class="roadmap-items">
-        <div class="roadmap-card">
-          <strong>WebGL2 Shader Pipeline</strong>
-          <span>Custom bloom, chromatic aberration on hitstop, and GPU-instanced particle fields.</span>
-        </div>
-        <div class="roadmap-card">
-          <strong>Automated Playtest &amp; Balance Bot</strong>
-          <span>Headless simulation runner to stress-test 20+ wave difficulty curves and upgrade synergies.</span>
-        </div>
-        <div class="roadmap-card">
-          <strong>Global Daily Seed &amp; Leaderboards</strong>
-          <span>Deterministic daily runs with verified replay seeds and lightweight cloud scoreboard API.</span>
-        </div>
-        <div class="roadmap-card">
-          <strong>Gamepad, Mobile Touch &amp; Localization</strong>
-          <span>Dual-stick controller support, responsive touch joysticks, and EN/ZH/JA/ES localization.</span>
-        </div>
-      </div>
     </section>
   </main>
 
   <footer>
-    <span>AETHER DRIFT · Independent Web Game Prototype</span>
-    <span>Built with HTML5 Canvas, Web Audio API &amp; ES Modules</span>
+    <span>ASHFALL PROTOCOL · Independent Tactical Roguelike Vertical Slice</span>
+    <span>Zero-Dependency ES Modules · HTML5 Isometric Canvas · Procedural Web Audio</span>
   </footer>
 
   <script type="module" src="./src/main.js"></script>

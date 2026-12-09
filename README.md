@@ -1,26 +1,21 @@
-# AETHER DRIFT
+# ASHFALL PROTOCOL
 
-**Aether Drift** is an indie roguelite orbital arena survival game built for the web with HTML5 Canvas, procedural Web Audio synthesis, and zero runtime dependencies.
+**Ashfall Protocol** is a **2.5D isometric tactical mech roguelike deckbuilder** for the web (inspired by *Into the Breach* and *Slay the Spire*), built with zero runtime dependencies using ES Modules, HTML5 Canvas, and procedural Web Audio synthesis.
 
 ## Play Live
-Once GitHub Pages is enabled, play directly in your browser at:
-`https://<your-github-username>.github.io/aether-drift/`
+Hosted statically via GitHub Pages:
+`https://<your-github-username>.github.io/ashfall-protocol/`
 
-## Core Features
-- **Phase Slice Combat:** Dash (`Space` / `Shift`) through incoming plasma bolts to vaporize projectiles, gain invulnerability frames, and spike your combo multiplier.
-- **Escalating Waves & Sector Bosses:** 4 distinct enemy archetypes (*Drifters*, *Orbiters*, *Lancers* with laser sightlines, and *Dreadnought Core* bosses every 3 waves).
-- **Roguelite Module Draft:** Choose 1 of 3 stackable ship upgrades after every sector (*Split-Beam Array*, *Phase Echo Core*, *Railgun Slugs*, *Cryo-Nova Reactor*, and more).
-- **Procedural Web Audio Engine:** Real-time synthesized sound effects with dynamic combo pitch scaling — no external audio files required.
-- **Headless Simulation Tests:** Core game loop is decoupled from rendering and verified with `node --test`.
-
-## Controls
-| Action | Input |
-|---|---|
-| Move | `WASD` or Arrow Keys |
-| Aim & Fire | Mouse (Auto-Fire enabled by default) |
-| Phase Dash | `Space` or `Shift` |
-| Upgrade Select | Click card or press `1` / `2` / `3` |
-| Pause | `P` or `Esc` |
+## Key Systems (v0.7 Vertical Slice)
+- **Branching Sector Overworld Map:** Seeded 6-depth DAG with Skirmishes, Elite encounters, Relic Vaults, Field Foundries (Repair / Card Overclock / Hull Reinforce), Anomaly Events, and the Sector Boss (**Obsidian Colossus**).
+- **2.5D Isometric Grid & Environmental Physics:**
+  - **Chasms:** Push non-flying enemies off ledges for instant kills.
+  - **Pylons & Collisions:** Slam hostiles into walls, destructible Pylons, or each other for bonus Crash damage.
+  - **Water Arc-Chaining:** Fire *Arc Lance* into conductive water pools to chain lightning to every connected enemy.
+  - **Elevated High Ground & Magma Hazards:** +1 bonus damage from high ground; ignite tiles into burning Magma.
+- **Enemy Intent Telegraphs & Hover Previews:** Every hostile displays its exact target tiles and damage before you act; hovering cards previews knockback trajectories, collision damage, and `CHASM KILL!` indicators.
+- **16 Tactical Cards + Upgraded Variants & 8 Passive Relics** with 1x-per-turn Tactical Undo and `localStorage` campaign persistence.
+- **Deterministic Headless Engine & Tests:** Simulation logic (`src/engine/`) is completely decoupled from rendering (`src/renderer/`) and verified with `node --test`.
 
 ## Run Locally
 ```bash
@@ -34,7 +29,7 @@ npm test
 ```
 
 ## Roadmap
-- WebGL2 post-processing shader pipeline (bloom, hitstop chromatic aberration, instanced particles)
-- Headless balance & automated playtesting bot for wave difficulty tuning
-- Daily seeded runs & global leaderboard backend
-- Dual-stick gamepad, mobile touch controls, and multi-language localization
+- Headless Monte Carlo balance simulator & automated AI playtest bot
+- WebGL2 lighting & post-processing shader pipeline (magma bloom, dynamic shadows)
+- Steam / Electron packaging & JSON custom-card modding SDK
+- Daily seeded global leaderboards & EN/ZH/JA localization
