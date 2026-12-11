@@ -4,7 +4,7 @@
 
 ## Play Live
 Hosted statically via GitHub Pages:
-`https://<your-github-username>.github.io/ashfall-protocol/`
+https://huang23131-sys.github.io/ashfall-protocol/
 
 ## Key Systems (v0.7 Vertical Slice)
 - **Branching Sector Overworld Map:** Seeded 6-depth DAG with Skirmishes, Elite encounters, Relic Vaults, Field Foundries (Repair / Card Overclock / Hull Reinforce), Anomaly Events, and the Sector Boss (**Obsidian Colossus**).
